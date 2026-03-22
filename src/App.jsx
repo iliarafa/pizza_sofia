@@ -7,6 +7,7 @@ export default function App() {
   useEffect(() => {
     if (Capacitor.isNativePlatform()) {
       StatusBar.setStyle({ style: Style.Light });
+      StatusBar.setOverlaysWebView({ overlay: true });
     }
   }, []);
 
