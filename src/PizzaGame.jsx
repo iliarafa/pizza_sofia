@@ -245,6 +245,8 @@ const CSS = `
   @keyframes heatPulse   { 0%,100%{opacity:0.55} 50%{opacity:1} }
   @keyframes tada        { 0%{transform:scale(1) rotate(0)} 20%{transform:scale(1.1) rotate(-4deg)} 40%{transform:scale(1.1) rotate(4deg)} 60%{transform:scale(1.1) rotate(-2deg)} 80%{transform:scale(1.1) rotate(2deg)} 100%{transform:scale(1) rotate(0)} }
 
+  .squish-anim { animation: squish 0.18s ease; }
+
   .tbtn { transition:transform .12s, box-shadow .12s, border-color .12s; }
   .tbtn:active { transform:scale(0.84) !important; }
   .mbtn { transition:transform .1s; }
