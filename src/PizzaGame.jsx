@@ -43,141 +43,118 @@ function renderPizzaTopping(type, uid, size) {
   const cy   = size / 2;
 
   if (type === "pe") {
-    const speckles = Array.from({ length: 8 }, () => {
-      const a = rand() * Math.PI * 2;
-      const d = rand() * cx * 0.72;
-      return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r: 0.8 + rand() * 1.4 };
-    });
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        <defs>
-          <radialGradient id={gid} cx="44%" cy="40%" r="56%">
-            <stop offset="0%"   stopColor="#D94040"/>
-            <stop offset="60%"  stopColor="#9B1C1C"/>
-            <stop offset="100%" stopColor="#5C0808"/>
-          </radialGradient>
-        </defs>
-        <circle cx={cx} cy={cy} r={cx * 0.88} fill={`url(#${gid})`}/>
-        <circle cx={cx} cy={cy} r={cx * 0.88} fill="none" stroke="rgba(30,0,0,0.3)" strokeWidth="1.5"/>
-        {speckles.map((sp,i) => (
-          <circle key={i} cx={sp.x} cy={sp.y} r={sp.r} fill="rgba(255,215,195,0.70)"/>
-        ))}
-        <ellipse cx={cx * 0.72} cy={cy * 0.68} rx={cx * 0.28} ry={cy * 0.18}
-          fill="rgba(255,160,120,0.18)" transform={`rotate(-20,${cx * 0.72},${cy * 0.68})`}/>
-      </svg>
+      <img src="/toppings/pepperoni.png" width={size} height={size}
+        style={{ display:"block", pointerEvents:"none" }} alt="pepperoni" draggable={false}/>
     );
   }
 
   if (type === "mu") {
-    const capRx = cx * 0.87, capRy = cy * 0.83;
+    // Cartoon mushroom slice — top-down view with brown cap, cream gills, dark outline
+    const r = cx * 0.85;
+    const sw = Math.max(1.5, size * 0.04); // outline scales with size
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
         <defs>
-          <radialGradient id={gid} cx="42%" cy="36%" r="60%">
-            <stop offset="0%"   stopColor="#DDB870"/>
-            <stop offset="55%"  stopColor="#A07830"/>
-            <stop offset="100%" stopColor="#6B4520"/>
+          <radialGradient id={gid} cx="38%" cy="32%" r="62%">
+            <stop offset="0%"   stopColor="#D4A65A"/>
+            <stop offset="50%"  stopColor="#A07030"/>
+            <stop offset="100%" stopColor="#6B4218"/>
+          </radialGradient>
+          <radialGradient id={gid+"h"} cx="30%" cy="28%" r="40%">
+            <stop offset="0%"   stopColor="rgba(255,240,200,0.50)"/>
+            <stop offset="100%" stopColor="rgba(255,240,200,0)"/>
           </radialGradient>
         </defs>
-        <ellipse cx={cx} cy={cy} rx={capRx} ry={capRy} fill={`url(#${gid})`}/>
-        {Array.from({ length: 9 }, (_,i) => {
-          const a = (i / 9) * Math.PI * 2 + rand() * 0.18;
+        {/* Cap */}
+        <ellipse cx={cx} cy={cy*0.92} rx={r} ry={r*0.88} fill={`url(#${gid})`}
+          stroke="#3A2208" strokeWidth={sw}/>
+        {/* Gill lines */}
+        {Array.from({ length: 7 }, (_,i) => {
+          const angle = ((i + 1) / 8) * Math.PI - Math.PI * 0.5;
+          const innerR = r * 0.22;
+          const outerR = r * 0.78;
           return (
             <line key={i}
-              x1={cx + Math.cos(a)*capRx*0.95} y1={cy + Math.sin(a)*capRy*0.95}
-              x2={cx + Math.cos(a)*capRx*0.20} y2={cy + Math.sin(a)*capRy*0.20}
-              stroke="rgba(55,28,0,0.28)" strokeWidth="0.9"/>
+              x1={cx + Math.cos(angle) * innerR} y1={cy * 0.92 + Math.sin(angle) * innerR * 0.88}
+              x2={cx + Math.cos(angle) * outerR} y2={cy * 0.92 + Math.sin(angle) * outerR * 0.88}
+              stroke="#8B6030" strokeWidth={sw * 0.5} strokeLinecap="round" opacity="0.4"/>
           );
         })}
-        <circle cx={cx} cy={cy} r={cx * 0.17} fill="rgba(70,35,5,0.60)"/>
-        <ellipse cx={cx} cy={cy} rx={capRx} ry={capRy} fill="none" stroke="rgba(50,25,0,0.25)" strokeWidth="1"/>
+        {/* Center dot */}
+        <circle cx={cx} cy={cy*0.92} r={r*0.15} fill="#5A3310" opacity="0.5"/>
+        {/* Highlight */}
+        <ellipse cx={cx*0.72} cy={cy*0.65} rx={r*0.28} ry={r*0.18}
+          fill={`url(#${gid+"h"})`} transform={`rotate(-18,${cx*0.72},${cy*0.65})`}/>
       </svg>
     );
   }
 
   if (type === "pp") {
-    const shades = ["#2ECC40","#27AE35","#1E9628"];
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        {[0,1,2].map(i => {
-          const angle = rand() * 150 + i * 42;
-          const len   = size * (0.44 + rand() * 0.30);
-          const w     = size * 0.145;
-          const ox    = (rand() - 0.5) * size * 0.26;
-          const oy    = (rand() - 0.5) * size * 0.26;
-          return (
-            <g key={i} transform={`rotate(${angle},${cx+ox},${cy+oy})`}>
-              <rect x={cx-len/2+ox} y={cy-w/2+oy} width={len} height={w} rx={w/2} fill={shades[i]}/>
-              <rect x={cx-len/2+ox+3} y={cy-w/2+oy+2} width={len-6} height={w*0.28} rx={w*0.14}
-                fill="rgba(255,255,255,0.18)"/>
-            </g>
-          );
-        })}
-      </svg>
+      <img src="/toppings/pepper.png" width={size} height={size}
+        style={{ display:"block", pointerEvents:"none" }} alt="pepper" draggable={false}/>
     );
   }
 
   if (type === "ch") {
+    // Cartoon mozzarella shreds — cream/gold strips with dark outline and shine
+    const sw = Math.max(1, size * 0.03);
     const count = 3 + Math.floor(rand() * 2);
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
+        <defs>
+          <linearGradient id={gid} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%"   stopColor="#FFF8E0"/>
+            <stop offset="50%"  stopColor="#F5D880"/>
+            <stop offset="100%" stopColor="#D4AA40"/>
+          </linearGradient>
+        </defs>
         {Array.from({ length: count }, (_,i) => {
-          const angle = rand() * 180;
-          const len   = size * (0.55 + rand() * 0.38);
-          const w     = size * (0.09 + rand() * 0.07);
-          const ox    = (rand() - 0.5) * size * 0.32;
-          const oy    = (rand() - 0.5) * size * 0.32;
-          const l     = 88 + rand() * 8;
-          const s     = 45 + rand() * 25;
+          const angle = rand() * 160 + i * 30;
+          const len   = size * (0.50 + rand() * 0.30);
+          const w     = size * (0.12 + rand() * 0.06);
+          const ox    = (rand() - 0.5) * size * 0.24;
+          const oy    = (rand() - 0.5) * size * 0.24;
           return (
             <g key={i} transform={`rotate(${angle},${cx+ox},${cy+oy})`}>
               <rect x={cx-len/2+ox} y={cy-w/2+oy} width={len} height={w} rx={w/2}
-                fill={`hsl(52,${s}%,${l}%)`} stroke="rgba(190,160,60,0.22)" strokeWidth="0.5"/>
-              <rect x={cx-len/2+ox+3} y={cy-w/2+oy+1} width={len-6} height={w*0.30} rx={w*0.15}
-                fill="rgba(255,255,255,0.38)"/>
+                fill={`url(#${gid})`} stroke="#8B7030" strokeWidth={sw}/>
+              <rect x={cx-len/2+ox+3} y={cy-w/2+oy+2} width={len*0.4} height={w*0.25} rx={w*0.12}
+                fill="rgba(255,255,255,0.45)"/>
             </g>
           );
         })}
-      </svg>
-    );
-  }
-
-  if (type === "st") {
-    const pts = Array.from({ length: 10 }, (_,i) => {
-      const a = (i * Math.PI / 5) - Math.PI / 2;
-      const r = i % 2 === 0 ? cx * 0.86 : cx * 0.38;
-      return `${cx + Math.cos(a) * r},${cy + Math.sin(a) * r}`;
-    }).join(" ");
-    return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        <defs>
-          <radialGradient id={gid} cx="44%" cy="38%" r="58%">
-            <stop offset="0%"   stopColor="#FFE566"/>
-            <stop offset="100%" stopColor="#E0A000"/>
-          </radialGradient>
-        </defs>
-        <polygon points={pts} fill={`url(#${gid})`} stroke="rgba(150,70,0,0.4)" strokeWidth="0.9"/>
-        <circle cx={cx} cy={cy} r={cx * 0.18} fill="rgba(255,255,200,0.45)"/>
       </svg>
     );
   }
 
   if (type === "ol") {
+    // Cartoon olive slice — dark ring with lighter green center, bold outline
+    const r = cx * 0.82;
+    const sw = Math.max(1.5, size * 0.04);
     return (
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
         <defs>
-          <radialGradient id={gid} cx="40%" cy="36%" r="58%">
-            <stop offset="0%"   stopColor="#3D4A30"/>
-            <stop offset="100%" stopColor="#141A0C"/>
+          <radialGradient id={gid} cx="38%" cy="34%" r="60%">
+            <stop offset="0%"   stopColor="#4A5A38"/>
+            <stop offset="60%"  stopColor="#2E3A1E"/>
+            <stop offset="100%" stopColor="#1A2410"/>
+          </radialGradient>
+          <radialGradient id={gid+"c"} cx="42%" cy="38%" r="55%">
+            <stop offset="0%"   stopColor="#8BA868"/>
+            <stop offset="100%" stopColor="#5A7038"/>
           </radialGradient>
         </defs>
-        <circle cx={cx} cy={cy} r={cx * 0.86} fill={`url(#${gid})`}/>
-        <circle cx={cx} cy={cy} r={cx * 0.60} fill="#252E1A"/>
-        <circle cx={cx} cy={cy} r={cx * 0.38} fill="#8B1A1A"/>
-        <circle cx={cx} cy={cy} r={cx * 0.24} fill="#CC2200"/>
-        <ellipse cx={cx * 0.74} cy={cy * 0.70} rx={cx * 0.22} ry={cy * 0.14}
-          fill="rgba(255,255,255,0.12)" transform={`rotate(-25,${cx * 0.74},${cy * 0.70})`}/>
-        <circle cx={cx} cy={cy} r={cx * 0.86} fill="none" stroke="rgba(0,0,0,0.3)" strokeWidth="1"/>
+        {/* Outer ring */}
+        <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`}
+          stroke="#1A1208" strokeWidth={sw}/>
+        {/* Inner hole — lighter green center */}
+        <circle cx={cx} cy={cy} r={r*0.45} fill={`url(#${gid+"c"})`}
+          stroke="#2A3018" strokeWidth={sw*0.7}/>
+        {/* Highlight */}
+        <ellipse cx={cx*0.72} cy={cy*0.68} rx={r*0.24} ry={r*0.14}
+          fill="rgba(255,255,255,0.22)" transform={`rotate(-22,${cx*0.72},${cy*0.68})`}/>
       </svg>
     );
   }
@@ -191,7 +168,6 @@ const TOPPINGS = [
   { id: "mu", label: "Mushroom",  sizeFactor: 0.175 },
   { id: "pp", label: "Pepper",    sizeFactor: 0.175 },
   { id: "ch", label: "Cheese",    sizeFactor: 0.230 },
-  { id: "st", label: "Star",      sizeFactor: 0.165 },
   { id: "ol", label: "Olive",     sizeFactor: 0.135 },
 ];
 
@@ -210,7 +186,7 @@ function makeBlobPath(kneadCount) {
   const cx = 150, cy = 150;
   const progress  = kneadCount / 10;
   const baseR     = 48 + progress * 72;       // 48px → 120px as it spreads
-  const roughness = 46 * Math.pow(1 - progress, 1.4); // 46 → ~0 by tap 10
+  const roughness = baseR * 0.15 * Math.pow(1 - progress, 1.4); // gentle bumps (~15% of radius) → smooth circle
 
   const rand = makeRand(kneadCount * 197 + 83);
 
@@ -246,7 +222,7 @@ function makeSaucePath(sauceCount, cx, cy, maxR) {
   const N        = 18;
   const progress = sauceCount / SAUCE_MAX;
   const baseR    = maxR * (0.22 + progress * 0.78);          // 22% → 100% of inner radius
-  const roughness = maxR * 0.34 * Math.pow(1 - progress, 1.4); // lumpy → smooth
+  const roughness = baseR * 0.15 * Math.pow(1 - progress, 1.4); // gentle bumps → smooth
 
   const rand = makeRand(sauceCount * 313 + 47);
 
@@ -271,11 +247,11 @@ function makeSaucePath(sauceCount, cx, cy, maxR) {
 }
 
 const STEP_INFO = [
-  { emoji: "🤲", label: "Knead"    },
-  { emoji: "🍅", label: "Sauce"    },
-  { emoji: "✨", label: "Toppings" },
-  { emoji: "🔥", label: "Bake"     },
-  { emoji: "🎉", label: "Enjoy!"   },
+  { label: "Knead"    },
+  { label: "Sauce"    },
+  { label: "Toppings" },
+  { label: "Bake"     },
+  { label: "Enjoy!"   },
 ];
 const STEPS = ["dough","sauce","toppings","bake","done"];
 
@@ -449,7 +425,7 @@ function Pizza({ size=280, sauceCount=0, toppings=[], bakeGlow=0, onClick, curso
         position:"absolute", inset:0,
         background: baked
           ? "radial-gradient(circle at 36% 30%, #EAC96A 0%, #B87828 52%, #7A4A18 100%)"
-          : "radial-gradient(circle at 36% 30%, #FAF0D8 0%, #D8A84A 55%, #9A6018 100%)",
+          : "radial-gradient(circle at 40% 30%, #FFF5E0 0%, #E8C896 55%, #CFA070 100%)",
         boxShadow:"0 10px 36px rgba(0,0,0,0.22)",
         transition:"background 1.8s ease",
       }}/>
@@ -592,35 +568,27 @@ function ProgressBar({ value, max, gradient }) {
 
 // ─── TOPPING SELECTOR BUTTON ──────────────────────────────────────────────────
 function ToppingBtn({ topping, selected, onSelect }) {
-  const PREVIEW_SIZE = 36;
+  const PREVIEW_SIZE = 34;
   const PREVIEW_UID  = topping.id.charCodeAt(0) * 1000 + topping.id.charCodeAt(1);
   return (
     <button className="tbtn" onClick={onSelect} style={{
-      display:"flex", flexDirection:"column", alignItems:"center", gap:5,
+      display:"flex", flexDirection:"column", alignItems:"center", gap:6,
       background:"none", border:"none", padding:"2px 0", cursor:"pointer",
     }}>
       <div style={{
-        width:58, height:58, borderRadius:18,
+        width:52, height:52, borderRadius:"50%",
         border: selected ? "3px solid #1A6FA8" : "3px solid transparent",
-        background: selected ? "#E8F2FB" : "#EDF2F8",
-        boxShadow: selected ? "0 5px 18px rgba(26,111,168,0.38)" : "0 2px 7px rgba(0,0,0,0.07)",
+        background: selected ? "#E8F2FB" : "#F4F0EA",
+        boxShadow: selected ? "0 5px 18px rgba(26,111,168,0.38)" : "0 3px 10px rgba(0,0,0,0.10)",
         transform: selected ? "scale(1.12)" : "scale(1)",
         transition:"transform 0.12s, box-shadow 0.12s, border-color 0.12s",
-        position:"relative", overflow:"hidden",
         display:"flex", alignItems:"center", justifyContent:"center",
+        overflow:"hidden",
       }}>
-        {/* Sauce swatch context */}
-        <div style={{
-          position:"absolute", inset:0, borderRadius:15,
-          background:"radial-gradient(circle at 40% 35%, #D93B2A, #7A1008)",
-          opacity:0.80,
-        }}/>
-        <div style={{ position:"relative", zIndex:1 }}>
-          {renderPizzaTopping(topping.id, PREVIEW_UID, PREVIEW_SIZE)}
-        </div>
+        {renderPizzaTopping(topping.id, PREVIEW_UID, PREVIEW_SIZE)}
       </div>
       <span style={{
-        fontSize:10, fontFamily:"'Nunito',sans-serif", fontWeight:800,
+        fontSize:11, fontFamily:"'Nunito',sans-serif", fontWeight:700,
         color: selected ? "#1A5F96" : "#5A7A96",
       }}>{topping.label}</span>
     </button>
@@ -766,7 +734,7 @@ export default function PizzaGame() {
 
         <div style={{ padding:"6px 20px 2px", textAlign:"center" }}>
           <h1 style={{ fontSize:34,color:"#1A5F96",textShadow:"2px 5px 0 rgba(26,95,150,0.18)",display:"inline-block",animation:"bounce 2.8s ease-in-out infinite",fontFamily:"'Pacifico',cursive",margin:0 }}>
-            🍕 Pizza Sofia!
+            Pizza Sofia!
           </h1>
         </div>
 
@@ -775,10 +743,10 @@ export default function PizzaGame() {
             width:46, height:46, borderRadius:"50%",
             background:"#1A6FA8",
             display:"flex", alignItems:"center", justifyContent:"center",
-            fontSize:22, color:"#FFF",
+            fontSize:18, color:"#FFF", fontFamily:"'Nunito',sans-serif", fontWeight:800,
             boxShadow:"0 0 0 5px rgba(26,111,168,0.28)",
           }}>
-            {STEP_INFO[stepIdx]?.emoji}
+            {stepIdx + 1}
           </div>
           <span style={{
             fontSize:16, fontFamily:"'Nunito',sans-serif", fontWeight:800,
@@ -794,7 +762,7 @@ export default function PizzaGame() {
           return (
             <div style={{ display:"flex",flexDirection:"column",alignItems:"center",gap:20,flex:1,justifyContent:"center",padding:"0 20px 50px" }}>
               <p style={{ fontSize:20, color: done ? "#1A6FA8" : "#2C4A6E", fontFamily:"'Nunito',sans-serif", fontWeight:800, textAlign:"center", transition:"color 0.4s" }}>
-                {done ? "Dough is ready! ✨" : `Tap the dough to knead it! (${kneadCount}/${KNEAD_MAX})`}
+                {done ? "Dough is ready!" : `Tap the dough to knead it! (${kneadCount}/${KNEAD_MAX})`}
               </p>
 
               <svg viewBox="0 0 300 300" width="300" height="300"
@@ -852,7 +820,7 @@ export default function PizzaGame() {
         {step==="sauce" && (
           <div style={{ display:"flex",flexDirection:"column",alignItems:"center",gap:26,flex:1,justifyContent:"center",padding:"0 20px 50px" }}>
             <p style={{ fontSize:20,color:"#2C4A6E",fontFamily:"'Nunito',sans-serif",fontWeight:800,textAlign:"center" }}>
-              Tap the pizza to spread sauce! 🍅 ({sauceCount}/{SAUCE_MAX})
+              Tap the pizza to spread sauce! ({sauceCount}/{SAUCE_MAX})
             </p>
             <Pizza {...bp} size={275} onClick={handleSauceClick} cursor="pointer"/>
             <ProgressBar value={sauceCount} max={SAUCE_MAX} gradient="linear-gradient(90deg,#C4622D,#8E3A18)"/>
@@ -865,15 +833,13 @@ export default function PizzaGame() {
               {!selectedT
                 ? "Pick an ingredient, then tap the pizza!"
                 : toppings.length >= TOPPING_MIN
-                  ? `Keep spreading ${selectedT.label.toLowerCase()} or bake! 🔥`
+                  ? `Keep spreading ${selectedT.label.toLowerCase()} or bake!`
                   : `Tap the pizza to spread ${selectedT.label.toLowerCase()}! (${toppings.length}/${TOPPING_MIN})`}
             </p>
             <Pizza {...bp} size={248} onClick={handlePizzaClick} cursor={selectedT?"pointer":"default"}/>
             <div style={{
-              background:"#F4F8FF", borderRadius:26, padding:"12px 16px",
-              display:"flex", gap:8, flexWrap:"wrap", justifyContent:"center",
-              maxWidth:370,
-              boxShadow:"0 4px 24px rgba(26,95,150,0.10)", border:"2px solid rgba(26,111,168,0.14)",
+              display:"flex", gap:12, justifyContent:"center",
+              padding:"8px 4px",
             }}>
               {TOPPINGS.map(t => (
                 <ToppingBtn key={t.id} topping={t} selected={selectedT?.id===t.id}
@@ -887,7 +853,7 @@ export default function PizzaGame() {
                 color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
                 boxShadow:"0 7px 22px rgba(26,111,168,0.45)",
                 animation:"bounce 1.7s ease-in-out infinite",marginTop:4,
-              }}>Bake it! 🔥</button>
+              }}>Bake it!</button>
             )}
           </div>
         )}
@@ -900,7 +866,7 @@ export default function PizzaGame() {
             {!isBaking ? (
               <>
                 <p style={{ fontSize:20,color:"#2C4A6E",fontFamily:"'Nunito',sans-serif",fontWeight:800,textAlign:"center" }}>
-                  Your pizza looks amazing! Ready to bake? 🍕
+                  Your pizza looks amazing! Ready to bake?
                 </p>
                 <Pizza {...bp} size={240}/>
                 <button className="mbtn" onClick={handleStartBake} style={{
@@ -909,13 +875,13 @@ export default function PizzaGame() {
                   color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
                   boxShadow:"0 8px 26px rgba(196,98,45,0.42)",
                   animation:"bounce 1.7s ease-in-out infinite",
-                }}>Put in Oven! 🔥</button>
+                }}>Put in Oven!</button>
               </>
             ) : (
               <>
                 {/* Instruction */}
                 <p style={{ fontSize:17,color:"#2C4A6E",fontFamily:"'Nunito',sans-serif",fontWeight:800,textAlign:"center",minHeight:24 }}>
-                  {inPerfect ? "✨ Perfect! Take it out now!" : overcooked ? "🔥 It's burning! Take it out!" : "👆 Tap the pizza to rotate away from flames!"}
+                  {inPerfect ? "Perfect! Take it out now!" : overcooked ? "It's burning! Take it out!" : "Tap the pizza to rotate away from flames!"}
                 </p>
 
                 {/* ── Oven ── */}
@@ -974,7 +940,7 @@ export default function PizzaGame() {
                 <div style={{ width:280,position:"relative" }}>
                   <div style={{ display:"flex",justifyContent:"space-between",marginBottom:4 }}>
                     <span style={{ fontSize:11,fontFamily:"'Nunito',sans-serif",fontWeight:800,color:"#6A88A8" }}>Raw</span>
-                    <span style={{ fontSize:11,fontFamily:"'Nunito',sans-serif",fontWeight:800,color:"#5CB85C" }}>✨ Perfect</span>
+                    <span style={{ fontSize:11,fontFamily:"'Nunito',sans-serif",fontWeight:800,color:"#5CB85C" }}>Perfect</span>
                     <span style={{ fontSize:11,fontFamily:"'Nunito',sans-serif",fontWeight:800,color:"#E8473F" }}>Burned</span>
                   </div>
                   {/* Track */}
@@ -1008,7 +974,7 @@ export default function PizzaGame() {
                   animation: inPerfect ? "pulseGreen 0.9s ease-in-out infinite, bounce 1.4s ease-in-out infinite" : "none",
                   transition:"background 0.4s",
                 }}>
-                  {inPerfect ? "🍕 Take Out!" : overcooked ? "🔥 Save it!" : "🧤 Take Out"}
+                  {inPerfect ? "Take Out!" : overcooked ? "Save it!" : "Take Out"}
                 </button>
               </>
             )}
@@ -1018,15 +984,15 @@ export default function PizzaGame() {
 
         {step==="done" && (() => {
           const RESULTS = {
-            perfect:     { emoji:"🎉", title:"Pizza's Ready!",    sub:"Perfect bake! You nailed it! 🏆😋",    btnColor:"linear-gradient(135deg,#5CB85C,#27AE60)", btnShadow:"rgba(39,174,96,0.45)" },
-            burned:      { emoji:"🔥", title:"A little crispy…",  sub:"It's still yummy! Burned counts! 😅🍕",  btnColor:"linear-gradient(135deg,#E8473F,#B03025)", btnShadow:"rgba(232,71,63,0.40)" },
-            undercooked: { emoji:"😬", title:"Still doughy!",     sub:"Next time wait for the green zone! 🤞",  btnColor:"linear-gradient(135deg,#F5A623,#E8473F)", btnShadow:"rgba(245,166,35,0.40)" },
+            perfect:     { title:"Pizza's Ready!",    sub:"Perfect bake! You nailed it!",    btnColor:"linear-gradient(135deg,#5CB85C,#27AE60)", btnShadow:"rgba(39,174,96,0.45)" },
+            burned:      { title:"A little crispy...",  sub:"It's still yummy! Burned counts!",  btnColor:"linear-gradient(135deg,#E8473F,#B03025)", btnShadow:"rgba(232,71,63,0.40)" },
+            undercooked: { title:"Still doughy!",     sub:"Next time wait for the green zone!",  btnColor:"linear-gradient(135deg,#F5A623,#E8473F)", btnShadow:"rgba(245,166,35,0.40)" },
           };
           const r = RESULTS[bakeResult] || RESULTS.perfect;
           return (
           <div style={{ display:"flex",flexDirection:"column",alignItems:"center",gap:20,flex:1,justifyContent:"center",padding:"0 20px 50px" }}>
             <h2 style={{ fontSize:38,color:"#1A5F96",textAlign:"center",textShadow:"2px 4px 0 rgba(26,95,150,0.18)",animation:"tada 0.9s ease-in-out, bounce 2.2s 0.9s ease-in-out infinite" }}>
-              {r.emoji} {r.title}
+              {r.title}
             </h2>
             <p style={{ fontFamily:"'Nunito',sans-serif",fontSize:19,color:"#2C4A6E",fontWeight:800,textAlign:"center" }}>
               {r.sub}
@@ -1039,7 +1005,7 @@ export default function PizzaGame() {
               background:r.btnColor, color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
               boxShadow:`0 8px 26px ${r.btnShadow}`,
               animation:"bounce 1.7s 0.3s ease-in-out infinite",marginTop:6,
-            }}>Try Again! 🍕</button>
+            }}>Try Again!</button>
           </div>
           );
         })()}
