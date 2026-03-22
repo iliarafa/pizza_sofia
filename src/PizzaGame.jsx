@@ -37,10 +37,6 @@ function makeRand(seed) {
 
 // ─── TOP-DOWN PIZZA TOPPING RENDERERS ─────────────────────────────────────────
 function renderPizzaTopping(type, uid, size) {
-  const rand = makeRand(uid);
-  const gid  = `G${type}${uid}`;
-  const cx   = size / 2;
-  const cy   = size / 2;
 
   if (type === "pe") {
     return (
@@ -50,43 +46,9 @@ function renderPizzaTopping(type, uid, size) {
   }
 
   if (type === "mu") {
-    // Cartoon mushroom slice — top-down view with brown cap, cream gills, dark outline
-    const r = cx * 0.85;
-    const sw = Math.max(1.5, size * 0.04); // outline scales with size
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        <defs>
-          <radialGradient id={gid} cx="38%" cy="32%" r="62%">
-            <stop offset="0%"   stopColor="#D4A65A"/>
-            <stop offset="50%"  stopColor="#A07030"/>
-            <stop offset="100%" stopColor="#6B4218"/>
-          </radialGradient>
-          <radialGradient id={gid+"h"} cx="30%" cy="28%" r="40%">
-            <stop offset="0%"   stopColor="rgba(255,240,200,0.50)"/>
-            <stop offset="100%" stopColor="rgba(255,240,200,0)"/>
-          </radialGradient>
-        </defs>
-        {/* Cap */}
-        <ellipse cx={cx} cy={cy*0.92} rx={r} ry={r*0.88} fill={`url(#${gid})`}
-          stroke="#3A2208" strokeWidth={sw}/>
-        {/* Gill lines */}
-        {Array.from({ length: 7 }, (_,i) => {
-          const angle = ((i + 1) / 8) * Math.PI - Math.PI * 0.5;
-          const innerR = r * 0.22;
-          const outerR = r * 0.78;
-          return (
-            <line key={i}
-              x1={cx + Math.cos(angle) * innerR} y1={cy * 0.92 + Math.sin(angle) * innerR * 0.88}
-              x2={cx + Math.cos(angle) * outerR} y2={cy * 0.92 + Math.sin(angle) * outerR * 0.88}
-              stroke="#8B6030" strokeWidth={sw * 0.5} strokeLinecap="round" opacity="0.4"/>
-          );
-        })}
-        {/* Center dot */}
-        <circle cx={cx} cy={cy*0.92} r={r*0.15} fill="#5A3310" opacity="0.5"/>
-        {/* Highlight */}
-        <ellipse cx={cx*0.72} cy={cy*0.65} rx={r*0.28} ry={r*0.18}
-          fill={`url(#${gid+"h"})`} transform={`rotate(-18,${cx*0.72},${cy*0.65})`}/>
-      </svg>
+      <img src="/toppings/mushroom.png" width={size} height={size}
+        style={{ display:"block", pointerEvents:"none" }} alt="mushroom" draggable={false}/>
     );
   }
 
@@ -98,64 +60,16 @@ function renderPizzaTopping(type, uid, size) {
   }
 
   if (type === "ch") {
-    // Cartoon mozzarella shreds — cream/gold strips with dark outline and shine
-    const sw = Math.max(1, size * 0.03);
-    const count = 3 + Math.floor(rand() * 2);
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        <defs>
-          <linearGradient id={gid} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%"   stopColor="#FFF8E0"/>
-            <stop offset="50%"  stopColor="#F5D880"/>
-            <stop offset="100%" stopColor="#D4AA40"/>
-          </linearGradient>
-        </defs>
-        {Array.from({ length: count }, (_,i) => {
-          const angle = rand() * 160 + i * 30;
-          const len   = size * (0.50 + rand() * 0.30);
-          const w     = size * (0.12 + rand() * 0.06);
-          const ox    = (rand() - 0.5) * size * 0.24;
-          const oy    = (rand() - 0.5) * size * 0.24;
-          return (
-            <g key={i} transform={`rotate(${angle},${cx+ox},${cy+oy})`}>
-              <rect x={cx-len/2+ox} y={cy-w/2+oy} width={len} height={w} rx={w/2}
-                fill={`url(#${gid})`} stroke="#8B7030" strokeWidth={sw}/>
-              <rect x={cx-len/2+ox+3} y={cy-w/2+oy+2} width={len*0.4} height={w*0.25} rx={w*0.12}
-                fill="rgba(255,255,255,0.45)"/>
-            </g>
-          );
-        })}
-      </svg>
+      <img src="/toppings/cheese.png" width={size} height={size}
+        style={{ display:"block", pointerEvents:"none" }} alt="cheese" draggable={false}/>
     );
   }
 
   if (type === "ol") {
-    // Cartoon olive slice — dark ring with lighter green center, bold outline
-    const r = cx * 0.82;
-    const sw = Math.max(1.5, size * 0.04);
     return (
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display:"block", overflow:"visible" }}>
-        <defs>
-          <radialGradient id={gid} cx="38%" cy="34%" r="60%">
-            <stop offset="0%"   stopColor="#4A5A38"/>
-            <stop offset="60%"  stopColor="#2E3A1E"/>
-            <stop offset="100%" stopColor="#1A2410"/>
-          </radialGradient>
-          <radialGradient id={gid+"c"} cx="42%" cy="38%" r="55%">
-            <stop offset="0%"   stopColor="#8BA868"/>
-            <stop offset="100%" stopColor="#5A7038"/>
-          </radialGradient>
-        </defs>
-        {/* Outer ring */}
-        <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`}
-          stroke="#1A1208" strokeWidth={sw}/>
-        {/* Inner hole — lighter green center */}
-        <circle cx={cx} cy={cy} r={r*0.45} fill={`url(#${gid+"c"})`}
-          stroke="#2A3018" strokeWidth={sw*0.7}/>
-        {/* Highlight */}
-        <ellipse cx={cx*0.72} cy={cy*0.68} rx={r*0.24} ry={r*0.14}
-          fill="rgba(255,255,255,0.22)" transform={`rotate(-22,${cx*0.72},${cy*0.68})`}/>
-      </svg>
+      <img src="/toppings/olive.png" width={size} height={size}
+        style={{ display:"block", pointerEvents:"none" }} alt="olive" draggable={false}/>
     );
   }
 
@@ -733,7 +647,7 @@ export default function PizzaGame() {
         ))}
 
         <div style={{ padding:"6px 20px 2px", textAlign:"center" }}>
-          <h1 style={{ fontSize:34,color:"#1A5F96",textShadow:"2px 5px 0 rgba(26,95,150,0.18)",display:"inline-block",animation:"bounce 2.8s ease-in-out infinite",fontFamily:"'Pacifico',cursive",margin:0 }}>
+          <h1 style={{ fontSize:34,color:"#1A5F96",textShadow:"2px 5px 0 rgba(26,95,150,0.18)",display:"inline-block",fontFamily:"'Pacifico',cursive",margin:0 }}>
             Pizza Sofia!
           </h1>
         </div>
@@ -852,7 +766,7 @@ export default function PizzaGame() {
                 background:"linear-gradient(135deg,#1A6FA8,#2B5899)",
                 color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
                 boxShadow:"0 7px 22px rgba(26,111,168,0.45)",
-                animation:"bounce 1.7s ease-in-out infinite",marginTop:4,
+                marginTop:4,
               }}>Bake it!</button>
             )}
           </div>
@@ -874,7 +788,6 @@ export default function PizzaGame() {
                   background:"linear-gradient(135deg,#C4622D,#8E3A18)",
                   color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
                   boxShadow:"0 8px 26px rgba(196,98,45,0.42)",
-                  animation:"bounce 1.7s ease-in-out infinite",
                 }}>Put in Oven!</button>
               </>
             ) : (
@@ -971,7 +884,7 @@ export default function PizzaGame() {
                       : "linear-gradient(135deg,#6A90B8,#4A6A8A)",
                   color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
                   boxShadow: inPerfect ? "0 0 0 0 rgba(80,200,80,0.55)" : "0 6px 18px rgba(0,0,0,0.22)",
-                  animation: inPerfect ? "pulseGreen 0.9s ease-in-out infinite, bounce 1.4s ease-in-out infinite" : "none",
+                  animation: inPerfect ? "pulseGreen 0.9s ease-in-out infinite" : "none",
                   transition:"background 0.4s",
                 }}>
                   {inPerfect ? "Take Out!" : overcooked ? "Save it!" : "Take Out"}
@@ -991,20 +904,20 @@ export default function PizzaGame() {
           const r = RESULTS[bakeResult] || RESULTS.perfect;
           return (
           <div style={{ display:"flex",flexDirection:"column",alignItems:"center",gap:20,flex:1,justifyContent:"center",padding:"0 20px 50px" }}>
-            <h2 style={{ fontSize:38,color:"#1A5F96",textAlign:"center",textShadow:"2px 4px 0 rgba(26,95,150,0.18)",animation:"tada 0.9s ease-in-out, bounce 2.2s 0.9s ease-in-out infinite" }}>
+            <h2 style={{ fontSize:38,color:"#1A5F96",textAlign:"center",textShadow:"2px 4px 0 rgba(26,95,150,0.18)",animation:"tada 0.9s ease-in-out" }}>
               {r.title}
             </h2>
             <p style={{ fontFamily:"'Nunito',sans-serif",fontSize:19,color:"#2C4A6E",fontWeight:800,textAlign:"center" }}>
               {r.sub}
             </p>
-            <div style={{ animation:"bounce 3s ease-in-out infinite" }}>
+            <div>
               <Pizza {...bp} size={272}/>
             </div>
             <button className="mbtn" onClick={reset} style={{
               padding:"17px 46px",fontSize:22,fontFamily:"'Pacifico',cursive",
               background:r.btnColor, color:"#FFF",border:"none",borderRadius:50,cursor:"pointer",
               boxShadow:`0 8px 26px ${r.btnShadow}`,
-              animation:"bounce 1.7s 0.3s ease-in-out infinite",marginTop:6,
+              marginTop:6,
             }}>Try Again!</button>
           </div>
           );
