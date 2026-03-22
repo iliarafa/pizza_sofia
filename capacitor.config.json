@@ -1,0 +1,11 @@
+{
+  "appId": "com.pizzasofia.pizzachef",
+  "appName": "Pizza Chef",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "contentInset": "always"
+  }
+}
